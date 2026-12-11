@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f4c5c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Diárias Dani">
+<title>Diárias da Dani</title>
+<meta name="claude:search" content="App de celular para controlar as diárias de uma diarista: lançar cada dia trabalhado com valor e observação, marcar como pago ou pendente e ver o total a pagar no mês. Tem calendário colorido, histórico de pagamentos por mês, extrato em PDF ou CSV e resumo para copiar. Parece um caderninho de pagamentos com navegação por abas no rodapé.">
+<style>:root{--bg:#f3f6f7;--card:#fff;--ink:#10232b;--mut:#5f7279;--line:#e0e7ea;--acc:#0f6178;--acc2:#e3f1f5;--ok:#0b6e4f;--ok2:#e7f3ee;--am:#b7791f;--am2:#fdf3dc;--rd:#b42318;--rd2:#fdecea;--sh:0 1px 2px rgba(16,35,43,.06),0 6px 20px rgba(16,35,43,.05)}
+[data-tema=escuro]{--bg:#0c171c;--card:#14242b;--ink:#eaf2f4;--mut:#97aab0;--line:#243a43;--acc:#5cc3dc;--acc2:#143540;--ok:#4fd1a5;--ok2:#143329;--am:#f0c060;--am2:#3a2f14;--rd:#ff8a80;--rd2:#3d1c1a;--sh:none}
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+#app{max-width:720px;margin:0 auto;padding:14px 14px 96px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 2px 14px}
+header.top h1{font-size:19px;margin:0}header.top small{display:block;color:var(--mut);font-size:12.5px;font-weight:500}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;background:var(--ok2);color:var(--ok);white-space:nowrap}
+.chip.am{background:var(--am2);color:var(--am)}.chip.rd{background:var(--rd2);color:var(--rd)}.chip.bl{background:var(--acc2);color:var(--acc)}.chip.mu{background:var(--line);color:var(--mut)}
+.card{background:var(--card);border-radius:16px;padding:16px;box-shadow:var(--sh);margin-bottom:12px;border:1px solid var(--line)}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:0 0 10px;font-weight:700}
+.hero{background:#0f4c5c;color:#fff;border:0}[data-tema=escuro] .hero{background:#17495a}
+.hero h2{color:rgba(255,255,255,.7)}.hero .big{font-size:34px;font-weight:700;line-height:1.1}
+.hero .sub{display:flex;gap:18px;margin-top:12px;flex-wrap:wrap}.hero .sub div{font-size:12.5px;color:rgba(255,255,255,.7)}.hero .sub b{display:block;color:#fff;font-size:16px}
+.nav-mes{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.nav-mes b{font-size:16px}.ib{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;min-width:44px;height:44px;font-size:18px;cursor:pointer}
+button{font:inherit;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:12px 16px;font-weight:650;background:var(--acc);color:#fff;min-height:46px}
+[data-tema=escuro] .btn{color:#06222a}
+.btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}.btn.pg{background:var(--rd2);color:var(--rd)}.btn.okb{background:var(--ok);color:#fff}[data-tema=escuro] .btn.okb{color:#062218}.btn.full{width:100%}.btn.sm{min-height:38px;padding:6px 12px;font-size:13px}
+.btn:disabled{opacity:.45}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+label{display:block;font-size:12.5px;color:var(--mut);margin:0 0 4px;font-weight:600}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px}
+textarea{min-height:64px;resize:vertical}input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--ok)}
+input:focus-visible,button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.f{margin-bottom:12px}.chk{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}.chk label{margin:0;font-size:15px;color:var(--ink);font-weight:600}.chk small{display:block;color:var(--mut);font-weight:400}
+.lin{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.lin:last-child{border:0}.lin span{color:var(--mut)}.lin b{text-align:right}.lin.tot{font-size:16px}.lin.tot span{color:var(--ink);font-weight:700}
+.al{padding:10px 12px;border-radius:12px;margin-bottom:12px;font-size:13.5px;background:var(--am2);border-left:4px solid var(--am)}.al.vermelho{background:var(--rd2);border-color:var(--rd)}.al.azul{background:var(--acc2);border-color:var(--acc)}
+.muted{color:var(--mut);font-size:13px}.nota{color:var(--mut);font-size:13px;margin:8px 0 0}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-size:11.5px;text-transform:uppercase}.scroll{overflow-x:auto;margin:0 -6px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.cal .h{text-align:center;font-size:11px;color:var(--mut);font-weight:700;padding:4px 0}
+.dia{background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:58px;padding:4px;overflow:hidden;text-align:left;color:var(--ink);font-size:10.5px;line-height:1.25;display:flex;flex-direction:column;gap:1px;white-space:nowrap}
+.dia b{font-size:13px}.dia.hoje{outline:2px solid var(--ink)}.dia.fds b{color:var(--mut)}.dia i{font-style:normal;color:var(--mut)}
+.dia.verde{background:var(--ok2);border-color:transparent}.dia.azul{background:var(--acc2);border-color:transparent}.dia.verm{background:var(--rd2);border-color:transparent}.dia.amarelo{background:var(--am2);border-color:transparent}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:10px}.leg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--c)}
+nav.bot{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav.bot div{display:flex;width:100%;max-width:720px}nav.bot button{flex:1;border:0;background:none;color:var(--mut);font-size:11px;font-weight:600;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:10px}
+nav.bot button.on{color:var(--acc)}nav.bot svg{width:22px;height:22px}
+details{border-bottom:1px solid var(--line);padding:10px 0}details:last-child{border:0}summary{cursor:pointer;font-weight:600;display:flex;justify-content:space-between;gap:10px;align-items:center}summary::-webkit-details-marker{display:none}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw;text-align:center}#toast.on{opacity:1}
+#modal{position:fixed;inset:0;background:rgba(10,15,25,.55);display:none;align-items:flex-end;justify-content:center;z-index:30}#modal.on{display:flex}#modal .box{background:var(--card);border-radius:18px 18px 0 0;padding:18px;width:100%;max-width:720px;max-height:85vh;overflow:auto}
+.bars{display:flex;align-items:center;gap:8px;margin:6px 0}.bars i{display:block;height:8px;border-radius:4px;background:var(--acc);min-width:2px}.bars span{font-size:12.5px;color:var(--mut);min-width:56px}.bars b{font-size:12.5px;margin-left:auto;text-align:right}
+.item{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}.item:last-child{border-bottom:0}
+.item .t{flex:1;background:none;border:0;color:inherit;text-align:left;padding:0}.item small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
+.item .v{text-align:right;white-space:nowrap;font-weight:700;display:grid;gap:4px;justify-items:end}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"><p class="muted">Carregando…</p></div>
+<nav class="bot" aria-label="Seções"><div></div></nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="modal"><div class="box"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script>(function () {
+'use strict';
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const brl = v => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v || 0);
+const num = v => new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v || 0);
+const pad = n => String(n).padStart(2, '0');
+const r2 = x => Math.round((x + Number.EPSILON) * 100) / 100;
+const toUTC = d => { const [y, m, dd] = d.split('-').map(Number); return Date.UTC(y, m - 1, dd); };
+const fromUTC = t => { const d = new Date(t); return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()); };
+const addDays = (d, n) => fromUTC(toUTC(d) + n * 864e5);
+const dow = d => new Date(toUTC(d)).getUTCDay();
+const diasNoMes = ym => { const [y, m] = ym.split('-').map(Number); return new Date(Date.UTC(y, m, 0)).getUTCDate(); };
+const addMonths = (ym, n) => { const [y, m] = ym.split('-').map(Number); const t = y * 12 + (m - 1) + n; return Math.floor(t / 12) + '-' + pad(t % 12 + 1); };
+const dBR = d => d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4);
+const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+const mesNome = ym => MESES[+ym.slice(5, 7) - 1] + ' de ' + ym.slice(0, 4);
+const mesCurto = ym => MESES[+ym.slice(5, 7) - 1].slice(0, 3) + '/' + ym.slice(2, 4);
+const DS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const FORMAS = ['Pix', 'Dinheiro', 'Transferência', 'Outro'];
+function agora() {
+  const p = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
+  return { date: p.slice(0, 10), time: p.slice(11, 16), iso: p };
+}
+const clone = o => JSON.parse(JSON.stringify(o));
+
+function pascoa(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
+    g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4,
+    l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+    mes = Math.floor((h + l - 7 * m + 114) / 31), dia = ((h + l - 7 * m + 114) % 31) + 1;
+  return y + '-' + pad(mes) + '-' + pad(dia);
+}
+function feriados(y) {
+  const p = pascoa(y), f = {};
+  const fix = { '01-01': 'Confraternização Universal', '04-21': 'Tiradentes', '05-01': 'Dia do Trabalho', '09-07': 'Independência', '10-12': 'Nossa Senhora Aparecida', '11-02': 'Finados', '11-15': 'Proclamação da República', '11-20': 'Consciência Negra', '12-25': 'Natal' };
+  for (const k in fix) f[y + '-' + k] = fix[k];
+  f[addDays(p, -48)] = 'Carnaval'; f[addDays(p, -47)] = 'Carnaval'; f[addDays(p, -2)] = 'Sexta-feira Santa'; f[addDays(p, 60)] = 'Corpus Christi';
+  for (const x of S.cfg.feriadosExtras || []) if (x.date && x.date.slice(0, 4) == y) f[x.date] = x.nome || 'Feriado';
+  for (const d of S.cfg.feriadosRemovidos || []) delete f[d];
+  return f;
+}
+const ehFeriado = d => feriados(+d.slice(0, 4))[d] || null;
+const tipoDia = d => ehFeriado(d) ? 'feriado' : (dow(d) === 0 || dow(d) === 6) ? 'fds' : 'util';
+const valorPadrao = d => +S.cfg.valores[tipoDia(d)] || 0;
+const TIPO_TXT = { util: 'Dia útil', fds: 'Fim de semana', feriado: 'Feriado' };
+
+const CFG0 = { nome: 'Dani', local: 'Casa do Lago', valores: { util: 250, fds: 300, feriado: 250 }, formaPadrao: 'Pix', feriadosExtras: [], feriadosRemovidos: [] };
+const merge = c => { const m = Object.assign(clone(CFG0), c || {}); m.valores = Object.assign(clone(CFG0.valores), (c && c.valores) || {}); return m; };
+const hoje0 = agora();
+const S = { cfg: merge(null), regs: {}, view: 'inicio', ym: hoje0.date.slice(0, 7), date: hoje0.date, draft: null, dirty: false, aviso: '', carregando: false, aberto: null, confirmar: null };
+
+/* Banco de dados: um arquivo JSON (dados.json) num repositório privado do GitHub, lido e gravado pela API do GitHub.
+   Cada alteração vira um commit. O token fica só neste aparelho (localStorage). */
+const REPO_PADRAO = 'marcosmm-glitch/diarias-dani-dados', ARQ = 'dados.json';
+const b64enc = s => { const b = new TextEncoder().encode(s); let t = ''; for (let i = 0; i < b.length; i += 0x8000) t += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(t); };
+const b64dec = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0)));
+const Store = {
+  nuvem: false, escreve: true, fila: Promise.resolve(), sha: null, salvando: 0, ultimaSync: null,
+  get token() { try { return localStorage.getItem('dani.token') || ''; } catch (e) { return ''; } },
+  get repo() { try { return localStorage.getItem('dani.repo') || REPO_PADRAO; } catch (e) { return REPO_PADRAO; } },
+  loadLocal() { try { const j = JSON.parse(localStorage.getItem('dani.v1') || 'null'); if (j) { S.cfg = merge(j.cfg); S.regs = j.regs || {}; } } catch (e) { } },
+  saveLocal() { try { localStorage.setItem('dani.v1', JSON.stringify({ cfg: S.cfg, regs: S.regs })); } catch (e) { } },
+  async api(method, body) {
+    const r = await fetch('https://api.github.com/repos/' + this.repo + '/contents/' + ARQ + (method === 'GET' ? '?t=' + Date.now() : ''), {
+      method, cache: 'no-store', headers: { Authorization: 'Bearer ' + this.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+    if (r.status === 404 && method === 'GET') return null;
+    if (!r.ok) { const e = new Error('GitHub ' + r.status); e.status = r.status; throw e; }
+    return r.json();
+  },
+  async baixar() {
+    const j = await this.api('GET');
+    if (!j) { this.sha = null; return { cfg: null, regs: {} }; }
+    this.sha = j.sha; const d = JSON.parse(b64dec(j.content || '') || '{}');
+    return { cfg: d.cfg || null, regs: d.regs || {} };
+  },
+  erroTxt(e) { return e && e.status === 401 ? 'Token do GitHub inválido ou vencido. Gere outro em Ajustes.' : e && (e.status === 403 || e.status === 404) ? 'O token não tem acesso ao repositório ' + this.repo + '. Confira em Ajustes.' : 'Sem conexão com o GitHub. As alterações ficam neste aparelho até a próxima sincronização.'; },
+  async sync(silencioso) {
+    if (!this.token) { this.nuvem = false; render(); return; }
+    if (!silencioso) { S.carregando = true; render(); }
+    try { const d = await this.baixar(); if (this.salvando) { S.carregando = false; return; } S.cfg = merge(d.cfg); S.regs = d.regs; this.nuvem = true; S.aviso = ''; this.ultimaSync = agora().time; this.saveLocal(); }
+    catch (e) { S.aviso = this.erroTxt(e); }
+    S.carregando = false; refresh();
+  },
+  async init() {
+    this.loadLocal(); render();
+    await this.sync();
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !this.salvando) this.sync(true); });
+  },
+  /* Aplica a alteração aqui e, no GitHub, sobre a versão mais recente do arquivo (assim dois aparelhos não se sobrescrevem). */
+  mudar(fn, msg) {
+    fn(S); this.saveLocal();
+    if (!this.token) return Promise.resolve();
+    this.salvando++;
+    this.fila = this.fila.then(async () => {
+      for (let i = 0; i < 4; i++) {
+        try {
+          const d = await this.baixar(), st = { cfg: merge(d.cfg), regs: d.regs }; fn(st);
+          const corpo = { message: msg + ' (app)', content: b64enc(JSON.stringify({ versao: 1, atualizadoEm: agora().iso, cfg: st.cfg, regs: st.regs }, null, 1)) };
+          if (this.sha) corpo.sha = this.sha;
+          const r = await this.api('PUT', corpo); this.sha = r.content.sha;
+          if (this.salvando === 1) { S.cfg = st.cfg; S.regs = st.regs; this.saveLocal(); }
+          this.nuvem = true; S.aviso = ''; this.ultimaSync = agora().time; return;
+        } catch (e) { if (e.status === 409 || e.status === 422) continue; S.aviso = this.erroTxt(e); toast('Não foi possível salvar no GitHub.'); return; }
+      }
+      toast('Conflito ao salvar. Toque em Sincronizar em Ajustes.');
+    }).finally(() => { this.salvando--; refresh(); });
+    return this.fila;
+  },
+  saveReg(r) { const c = clone(r); return this.mudar(s => { s.regs[c.date] = clone(c); }, 'Diária ' + dBR(c.date)); },
+  delReg(d) { return this.mudar(s => { delete s.regs[d]; }, 'Exclui diária ' + dBR(d)); },
+  saveCfg() { const c = clone(S.cfg); return this.mudar(s => { s.cfg = clone(c); }, 'Ajustes'); }
+};
+
+/* Situação de cada diária: 'pendente' (aguardando aprovação do Marcos), 'aprovada' ou 'recusada'. Pagamento é separado (pago: sim/não). */
+const st = r => r.status || 'aprovada';
+const perfil = () => { try { return localStorage.getItem('dani.perfil') || ''; } catch (e) { return S.perfilMem || ''; } };
+const setPerfil = p => { S.perfilMem = p; try { localStorage.setItem('dani.perfil', p); } catch (e) { } };
+const ehMarcos = () => perfil() === 'marcos';
+async function hashPin(pin) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('diarias-dani:' + pin)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+
+const ativos = ym => Object.values(S.regs).filter(r => !ym || r.date.startsWith(ym)).sort((a, b) => a.date < b.date ? -1 : 1);
+const aguardando = () => ativos(null).filter(r => st(r) === 'pendente');
+function resumo(ym) {
+  const t = { n: 0, total: 0, pago: 0, aberto: 0, nAberto: 0, nAguard: 0, vAguard: 0 };
+  for (const r of ativos(ym)) {
+    const v = +r.valor || 0, s = st(r);
+    if (s === 'pendente') { t.nAguard++; t.vAguard += v; continue; }
+    if (s !== 'aprovada') continue;
+    t.n++; t.total += v; if (r.pago) t.pago += v; else { t.aberto += v; t.nAberto++; }
+  }
+  for (const k of ['total', 'pago', 'aberto', 'vAguard']) t[k] = r2(t[k]);
+  return t;
+}
+const mesesComDados = () => [...new Set(Object.keys(S.regs).map(d => d.slice(0, 7)))].sort().reverse();
+
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600); }
+function modal(html) { $('#modal .box').innerHTML = html; $('#modal').classList.add('on'); const i = $('#modal input'); if (i) setTimeout(() => i.focus(), 50); }
+function closeModal() { $('#modal').classList.remove('on'); }
+function refresh() { if (S.dirty || $('#modal').classList.contains('on')) return; render(); }
+
+const navMes = () => `<div class="nav-mes"><button class="ib" data-act="mes" data-n="-1" aria-label="Mês anterior">‹</button><b>${mesNome(S.ym)}</b><button class="ib" data-act="mes" data-n="1" aria-label="Próximo mês">›</button></div>`;
+const lin = (a, b, cls) => `<div class="lin ${cls || ''}"><span>${a}</span><b>${b}</b></div>`;
+function stChip(r) {
+  const s = st(r);
+  if (s === 'pendente') return '<span class="chip bl">Aguardando aprovação</span>';
+  if (s === 'recusada') return '<span class="chip rd">Recusada</span>';
+  if (r.pago) return `<span class="chip">Paga${r.pagoEm ? ' ' + dBR(r.pagoEm).slice(0, 5) : ''}${r.forma ? ' · ' + esc(r.forma) : ''}</span>`;
+  return `<span class="chip am">${ehMarcos() ? 'A pagar' : 'A receber'}</span>`;
+}
+function itemReg(r) {
+  const fer = ehFeriado(r.date), s = st(r);
+  const btn = !ehMarcos() ? stChip(r)
+    : s === 'pendente' ? `<span class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sec sm" data-act="recusar" data-d="${r.date}" aria-label="Recusar ${dBR(r.date)}">Recusar</button><button class="btn sm" data-act="aprovar" data-d="${r.date}" aria-label="Aprovar ${dBR(r.date)}">Aprovar</button></span>`
+    : s === 'aprovada' && !r.pago ? `<button class="btn okb sm" data-act="pagar1" data-d="${r.date}" aria-label="Marcar ${dBR(r.date)} como paga">Marcar paga</button>` : stChip(r);
+  const det = [fer, r.obs, ehMarcos() && r.por === 'Dani' && s === 'pendente' ? 'lançada pela Dani' : ''].filter(Boolean).map(esc).join(' · ');
+  return `<div class="item"><button class="t" data-act="abrir" data-d="${r.date}"><b>${dBR(r.date).slice(0, 5)} · ${DS[dow(r.date)]}</b><small>${det || 'Sem observação'}</small></button>
+    <div class="v">${brl(r.valor)}${btn}</div></div>`;
+}
+
+function vEscolha() {
+  return `<div class="card hero"><h2>Bem-vindo</h2><div class="big" style="font-size:26px">Quem vai usar este aparelho?</div><p style="margin:10px 0 0;color:rgba(255,255,255,.8)">Escolha uma vez. Depois o app já abre no seu perfil.</p></div>
+  <button class="btn full" data-act="ser-dani" style="margin-bottom:10px;min-height:64px;font-size:17px">Sou a ${esc(S.cfg.nome)}: vou lançar minhas diárias</button>
+  <button class="btn sec full" data-act="ser-marcos" style="min-height:64px;font-size:17px">Sou o Marcos: vou aprovar e pagar</button>
+  <p class="nota">O perfil do Marcos é protegido por um PIN.</p>`;
+}
+
+function vInicio() {
+  const t = agora(), x = resumo(S.ym), rs = ativos(S.ym).reverse(), rHoje = S.regs[t.date], ag = aguardando();
+  const meses = [5, 4, 3, 2, 1, 0].map(k => addMonths(S.ym, -k)), mx = Math.max(1, ...meses.map(y => resumo(y).total));
+  const outros = r2(resumo(null).aberto - x.aberto), M = ehMarcos();
+  return `${navMes()}
+  <div class="card hero"><h2>${M ? 'A pagar' : 'A receber'} em ${MESES[+S.ym.slice(5) - 1].toLowerCase()}</h2><div class="big">${brl(x.aberto)}</div>
+    <div class="sub"><div>Diárias aprovadas<b>${x.n}</b></div><div>Aguardando aprovação<b>${x.nAguard}</b></div><div>${M ? 'Já pago' : 'Já recebido'}<b>${brl(x.pago)}</b></div></div></div>
+  ${M && ag.length ? `<div class="card" style="border-color:var(--acc)"><h2>${ag.length} ${ag.length > 1 ? 'diárias aguardando' : 'diária aguardando'} sua aprovação</h2>${ag.map(itemReg).join('')}${ag.length > 1 ? `<button class="btn full" data-act="aprovar-todas" style="margin-top:10px">Aprovar todas (${ag.length})</button>` : ''}</div>` : ''}
+  ${outros > 0.009 ? `<div class="al azul">Há mais <b>${brl(outros)}</b> ${M ? 'a pagar' : 'a receber'} em outros meses. <button class="btn sec sm" data-act="ir" data-v="pagamentos" style="margin-left:6px">Ver</button></div>` : ''}
+  <button class="btn full" data-act="abrir" data-d="${t.date}" style="margin-bottom:12px">${rHoje ? 'Ver a diária de hoje' : 'Lançar diária de hoje (' + brl(valorPadrao(t.date)) + ')'}</button>
+  <div class="card"><h2>Diárias de ${mesNome(S.ym).toLowerCase()}</h2>${rs.length ? rs.map(itemReg).join('') : '<p class="muted" style="margin:0">Nenhuma diária lançada neste mês.</p>'}
+    ${M && x.nAberto > 1 ? `<button class="btn okb full" data-act="ir" data-v="pagamentos" style="margin-top:12px">Pagar as ${x.nAberto} aprovadas (${brl(x.aberto)})</button>` : ''}</div>
+  <div class="card"><h2>Últimos 6 meses</h2>${meses.map(y => { const r = resumo(y); return `<div class="bars"><span>${mesCurto(y)}</span><i style="width:${Math.max(1, r.total / mx * 40)}%"></i><b>${brl(r.total)} · ${r.n} ${r.n === 1 ? 'diária' : 'diárias'}${r.n && !r.nAberto ? ' · pago' : ''}</b></div>`; }).join('')}</div>`;
+}
+
+function draftDe(date) {
+  const r = S.regs[date], t = agora();
+  return r ? { date, valor: num(r.valor), obs: r.obs || '', pago: !!r.pago, pagoEm: r.pagoEm || t.date, forma: r.forma || S.cfg.formaPadrao }
+    : { date, valor: num(valorPadrao(date)), obs: '', pago: false, pagoEm: t.date, forma: S.cfg.formaPadrao };
+}
+function vLancar() {
+  if (!S.draft || S.draft.date !== S.date) { S.draft = draftDe(S.date); S.dirty = false; }
+  const d = S.draft, rec = S.regs[S.date], tp = tipoDia(S.date), fer = ehFeriado(S.date), M = ehMarcos(), s = rec ? st(rec) : null, hj = agora().date;
+  const roDani = !M && rec && s !== 'pendente' && s !== 'recusada', futuro = S.date > hj;
+  const ro = roDani || (!M && futuro);
+  return `<div class="nav-mes"><button class="ib" data-act="dia" data-n="-1" aria-label="Dia anterior">‹</button>
+    <div style="text-align:center"><b>${DS[dow(S.date)]}, ${dBR(S.date)}</b><br><input type="date" id="l-data" value="${S.date}" style="min-height:36px;padding:4px 8px;width:auto;margin-top:4px" aria-label="Escolher data"></div>
+    <button class="ib" data-act="dia" data-n="1" aria-label="Próximo dia">›</button></div>
+  <div style="margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap"><span class="chip ${tp === 'util' ? 'mu' : 'bl'}">${fer ? 'Feriado: ' + esc(fer) : TIPO_TXT[tp]} · ${brl(S.cfg.valores[tp])}</span>${rec ? stChip(rec) : '<span class="chip mu">Sem diária lançada</span>'}</div>
+  ${rec && s === 'recusada' ? `<div class="al vermelho">O Marcos recusou esta diária${rec.motivoRecusa ? ': ' + esc(rec.motivoRecusa) : '.'}${M ? '' : ' Se estiver errado, corrija e envie de novo.'}</div>` : ''}
+  ${roDani ? `<div class="al azul">Esta diária já foi ${rec.pago ? 'paga' : 'aprovada'} pelo Marcos. Se algo estiver errado, fale com ele.</div>` : ''}
+  ${!M && futuro && !rec ? '<div class="al">Não dá para lançar diária em data futura.</div>' : ''}
+  <form class="card" id="form-d" autocomplete="off">
+    ${M ? `<div class="f"><label for="l-val">Valor da diária (R$)</label><input id="l-val" data-k="valor" inputmode="decimal" value="${esc(d.valor)}"></div>`
+        : lin('Valor da diária', brl(rec && s !== 'recusada' ? rec.valor : valorPadrao(S.date)))}
+    <div class="f" style="margin-top:${M ? 0 : 10}px"><label for="l-obs">Observação (opcional)</label><textarea id="l-obs" data-k="obs" placeholder="Ex.: faxina geral, passou roupa, saiu mais cedo" ${ro ? 'disabled' : ''}>${esc(d.obs)}</textarea></div>
+    ${M ? `<div class="chk"><input type="checkbox" id="l-pago" data-k="pago" ${d.pago ? 'checked' : ''}><label for="l-pago">Já foi paga<small>Desmarcado, a diária fica a pagar.</small></label></div>
+    <div class="row" id="l-pgbox" ${d.pago ? '' : 'hidden'}><div class="f"><label for="l-pgem">Data do pagamento</label><input type="date" id="l-pgem" data-k="pagoEm" value="${esc(d.pagoEm)}"></div>
+      <div class="f"><label for="l-forma">Forma</label><select id="l-forma" data-k="forma">${FORMAS.map(f => `<option ${f === d.forma ? 'selected' : ''}>${f}</option>`).join('')}</select></div></div>` : ''}
+    ${ro ? '' : M ? `<button type="button" class="btn full" data-act="salvar">${!rec ? 'Salvar diária' : s === 'pendente' ? 'Salvar e aprovar' : 'Salvar alteração'}</button>
+        ${rec && s === 'pendente' ? `<button type="button" class="btn sec full" data-act="recusar" data-d="${S.date}" style="margin-top:8px">Recusar</button>` : ''}
+        ${rec ? `<button type="button" class="btn pg full" data-act="excluir" style="margin-top:8px">${S.confirmar === 'excluir' ? 'Toque de novo para excluir' : 'Excluir diária'}</button>` : ''}`
+      : `<button type="button" class="btn full" data-act="salvar">${!rec ? 'Enviar para aprovação' : 'Salvar e reenviar'}</button>
+        ${rec ? `<button type="button" class="btn pg full" data-act="excluir" style="margin-top:8px">${S.confirmar === 'excluir' ? 'Toque de novo para excluir' : 'Excluir lançamento'}</button>` : ''}`}
+  </form>
+  ${rec && rec.criadoEm ? `<p class="nota">Lançada${rec.por ? ' por ' + esc(rec.por) : ''} em ${esc(dBR(rec.criadoEm.slice(0, 10)) + ' às ' + rec.criadoEm.slice(11, 16))}${rec.aprovadaEm ? ' · aprovada em ' + esc(dBR(rec.aprovadaEm.slice(0, 10))) : ''}${rec.alteradoEm ? ' · alterada em ' + esc(dBR(rec.alteradoEm.slice(0, 10)) + ' às ' + rec.alteradoEm.slice(11, 16)) : ''}.</p>` : ''}`;
+}
+
+function vCalendario() {
+  const n = diasNoMes(S.ym), off = (dow(S.ym + '-01') + 6) % 7, hj = agora().date, x = resumo(S.ym), M = ehMarcos(); let cells = '';
+  for (let i = 0; i < off; i++) cells += '<span></span>';
+  for (let i = 1; i <= n; i++) {
+    const d = S.ym + '-' + pad(i), r = S.regs[d], fer = ehFeriado(d), w = dow(d), s = r ? st(r) : '';
+    const cls = !r ? '' : s === 'pendente' ? 'azul' : s === 'recusada' ? 'verm' : r.pago ? 'verde' : 'amarelo';
+    const lab = !r ? '' : s === 'pendente' ? 'aprovar' : s === 'recusada' ? 'recus.' : r.pago ? 'pago' : M ? 'a pagar' : 'receber';
+    const txt = r ? `<span>${num(r.valor).replace(',00', '')}</span><i>${lab}</i>` : fer ? '<i>Feriado</i>' : '';
+    cells += `<button class="dia ${cls} ${d === hj ? 'hoje' : ''} ${w === 0 || w === 6 || fer ? 'fds' : ''}" data-act="abrir" data-d="${d}" aria-label="${dBR(d)}${r ? ', ' + lab : ''}"><b>${i}</b>${txt}</button>`;
+  }
+  return `${navMes()}<div class="card"><div class="cal">${['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map(h => '<div class="h">' + h + '</div>').join('')}${cells}</div>
+    <div class="leg"><span style="--c:var(--acc2)">Aguardando aprovação</span><span style="--c:var(--am2)">${M ? 'A pagar' : 'A receber'}</span><span style="--c:var(--ok2)">Paga</span><span style="--c:var(--rd2)">Recusada</span></div><p class="nota">Toque em um dia para lançar ou ver a diária.</p></div>
+    <div class="card"><h2>Resumo de ${mesNome(S.ym).toLowerCase()}</h2>${lin('Diárias aprovadas', x.n)}${x.nAguard ? lin('Aguardando aprovação', x.nAguard + ' · ' + brl(x.vAguard)) : ''}${lin('Total aprovado', brl(x.total))}${lin(M ? 'Já pago' : 'Já recebido', brl(x.pago))}${lin(M ? 'A pagar' : 'A receber', brl(x.aberto), 'tot')}</div>`;
+}
+
+function tabela(ym) {
+  return `<div class="scroll"><table><thead><tr><th>Data</th><th>Valor</th><th>Situação</th></tr></thead><tbody>${ativos(ym).map(r => { const s = st(r);
+    return `<tr data-act="abrir" data-d="${r.date}" style="cursor:pointer"><td>${dBR(r.date).slice(0, 5)} ${DS[dow(r.date)].slice(0, 3)}</td><td>${brl(r.valor)}</td><td>${s === 'pendente' ? 'Aguardando' : s === 'recusada' ? 'Recusada' : r.pago ? 'Paga' + (r.pagoEm ? ' ' + dBR(r.pagoEm).slice(0, 5) : '') : ehMarcos() ? 'A pagar' : 'A receber'}</td></tr>`; }).join('')}</tbody></table></div>`;
+}
+function vPagamentos() {
+  const ms = mesesComDados(), g = resumo(null), hj = agora().date, pdf = !!window.jspdf, M = ehMarcos(), ag = aguardando();
+  return `<div class="card hero"><h2>${M ? 'Total a pagar' : 'Total a receber'}</h2><div class="big">${brl(g.aberto)}</div><div class="sub"><div>Diárias em aberto<b>${g.nAberto}</b></div><div>Aguardando aprovação<b>${g.nAguard}</b></div><div>${M ? 'Já pago' : 'Já recebido'}<b>${brl(g.pago)}</b></div></div></div>
+  ${M ? `<div class="card"><h2>1 · Aprovar diárias</h2>${ag.length ? ag.map(itemReg).join('') + (ag.length > 1 ? `<button class="btn full" data-act="aprovar-todas" style="margin-top:10px">Aprovar todas (${ag.length})</button>` : '') : '<p class="muted" style="margin:0">Nada aguardando aprovação.</p>'}</div>` : ''}
+  <div class="card"><h2>${M ? '2 · Pagar por mês' : 'Meus meses'}</h2>${ms.length ? ms.map(ym => { const x = resumo(ym), ab = S.aberto === ym;
+    return `<details ${ab ? 'open' : ''} data-mes="${ym}"><summary>${mesNome(ym)} <span>${brl(x.total)} ${x.nAberto ? '<span class="chip am">' + x.nAberto + ' a ' + (M ? 'pagar' : 'receber') + '</span>' : x.n ? '<span class="chip">Pago</span>' : ''}${x.nAguard ? ' <span class="chip bl">' + x.nAguard + ' aguardando</span>' : ''}</span></summary>
+    ${ab ? `<div style="margin-top:8px">${lin('Diárias aprovadas', x.n)}${x.nAguard ? lin('Aguardando aprovação', x.nAguard + ' · ' + brl(x.vAguard)) : ''}${lin(M ? 'Já pago' : 'Já recebido', brl(x.pago))}${lin(M ? 'A pagar' : 'A receber', brl(x.aberto), 'tot')}</div>
+      ${M && x.nAberto ? `<div class="row" style="align-items:flex-end;margin-top:8px"><div class="f" style="margin:0"><label for="pg-${ym}">Data do pagamento</label><input type="date" id="pg-${ym}" value="${hj}" max="${hj}"></div>
+        <div class="f" style="margin:0"><label for="fm-${ym}">Forma</label><select id="fm-${ym}">${FORMAS.map(f => `<option ${f === S.cfg.formaPadrao ? 'selected' : ''}>${f}</option>`).join('')}</select></div></div>
+        <button class="btn okb full" data-act="pagarmes" data-ym="${ym}" style="margin-top:10px">Marcar ${x.nAberto} aprovada${x.nAberto > 1 ? 's' : ''} como paga${x.nAberto > 1 ? 's' : ''} (${brl(x.aberto)})</button>
+        ${x.nAguard ? '<p class="nota">As diárias aguardando aprovação não entram neste pagamento.</p>' : ''}` : ''}
+      <h2 style="margin-top:14px">Dia a dia</h2>${tabela(ym)}
+      <div class="row" style="margin-top:10px"><button class="btn sec sm" data-act="resumo" data-ym="${ym}">Copiar resumo</button>${pdf ? `<button class="btn sec sm" data-act="rel" data-ym="${ym}" data-f="pdf">Extrato PDF</button>` : ''}<button class="btn sec sm" data-act="rel" data-ym="${ym}" data-f="csv">Extrato CSV</button></div>` : ''}</details>`; }).join('')
+    : '<p class="muted" style="margin:0">Ainda não há diárias lançadas.</p>'}</div>
+  ${ms.length && M ? '<button class="btn sec full" data-act="rel" data-ym="todos" data-f="csv">Exportar histórico completo (CSV)</button>' : ''}<p class="nota">Toque em um mês para ver os dias${M ? ' e registrar o pagamento' : ''}.</p>`;
+}
+
+function cardGitHub() {
+  return `<div class="card" id="form-gh"><h2>Banco de dados no GitHub</h2>
+    ${lin('Situação', Store.nuvem ? '<span class="chip">Conectado' + (Store.ultimaSync ? ' · ' + Store.ultimaSync : '') + '</span>' : Store.token ? '<span class="chip rd">Sem acesso</span>' : '<span class="chip am">Não configurado</span>')}
+    ${lin('Repositório', esc(Store.repo))}
+    <div class="f" style="margin-top:10px"><label for="g-tok">Token de acesso do GitHub</label><input id="g-tok" type="password" autocomplete="off" placeholder="${Store.token ? 'Token salvo neste aparelho' : 'github_pat_...'}"></div>
+    ${ehMarcos() ? `<details><summary>Trocar repositório <span class="muted">opcional</span></summary><div class="f" style="margin-top:8px"><label for="g-repo">Repositório (dono/nome)</label><input id="g-repo" value="${esc(Store.repo)}"></div></details>` : ''}
+    <div class="row" style="margin-top:10px"><button class="btn" data-act="gh-salvar">Salvar e conectar</button><button class="btn sec" data-act="gh-sync">Sincronizar agora</button></div>
+    ${Store.token ? '<button class="btn pg sm" data-act="gh-sair" style="margin-top:10px">Remover token deste aparelho</button>' : ''}
+    <p class="nota">Cada alteração vira um registro (commit) no arquivo ${ARQ} do repositório privado, separado de tudo do Jean. O token fica guardado só neste aparelho.${ehMarcos() ? ' Gere um token para cada pessoa em github.com › Settings › Developer settings › Fine-grained tokens, com acesso apenas a esse repositório e permissão Contents: Read and write.' : ' Peça o token ao Marcos.'}</p></div>`;
+}
+function vAjustes() {
+  const c = S.cfg, y = +S.ym.slice(0, 4), fer = feriados(y), M = ehMarcos();
+  const perfilCard = `<div class="card"><h2>Perfil deste aparelho</h2>${lin('Em uso', M ? 'Marcos (aprova e paga)' : esc(c.nome) + ' (lança diárias)')}
+    <button class="btn sec full" data-act="${M ? 'ser-dani' : 'ser-marcos'}" style="margin-top:10px">${M ? 'Passar este aparelho para a ' + esc(c.nome) : 'Entrar como Marcos (PIN)'}</button>
+    ${M ? '<button class="btn sec full" data-act="trocar-pin" style="margin-top:8px">Trocar PIN</button>' : ''}
+    <button class="btn sec full" data-act="tema" style="margin-top:8px">Alternar modo claro / escuro</button></div>`;
+  if (!M) return cardGitHub() + perfilCard;
+  const vin = (k, lab) => `<div class="f"><label for="c-${k}">${lab}</label><input id="c-${k}" inputmode="decimal" data-val="${k}" value="${num(c.valores[k])}"></div>`;
+  return `<div class="card" id="form-cfg"><h2>Valor da diária</h2>
+    <div class="row">${vin('util', 'Dia útil (seg a sex)')}${vin('fds', 'Sábado e domingo')}</div>
+    <div class="row">${vin('feriado', 'Feriado')}<div class="f"><label for="c-forma">Forma de pagamento padrão</label><select id="c-forma">${FORMAS.map(f => `<option ${f === c.formaPadrao ? 'selected' : ''}>${f}</option>`).join('')}</select></div></div>
+    <p class="muted" style="margin-top:0">Mudar aqui vale para novas diárias. As já lançadas mantêm o valor que tinham.</p>
+    <button class="btn full" data-act="salvar-cfg">Salvar ajustes</button></div>
+  ${cardGitHub()}${perfilCard}
+  <div class="card"><h2>Feriados de ${y}</h2>${Object.keys(fer).sort().map(d => `<div class="lin"><span style="color:var(--ink)">${dBR(d).slice(0, 5)} · ${esc(fer[d])}</span><b><button class="btn sec sm" data-act="fer-del" data-d="${d}">Remover</button></b></div>`).join('')}
+    <div class="row" style="margin-top:10px"><div class="f"><label for="f-d">Data</label><input type="date" id="f-d"></div><div class="f"><label for="f-n">Nome</label><input id="f-n" placeholder="Ex.: feriado municipal"></div></div>
+    <button class="btn sec full" data-act="fer-add">Adicionar feriado</button><p class="nota">Feriados nacionais e Carnaval. Adicione os feriados da cidade da Casa do Lago.</p></div>`;
+}
+
+const ICON = { inicio: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', lancar: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>', calendario: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', pagamentos: '<rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/>', ajustes: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>' };
+const VIEWS = { inicio: ['Início', vInicio], lancar: ['Lançar', vLancar], calendario: ['Calendário', vCalendario], pagamentos: ['Pagamentos', vPagamentos], ajustes: ['Ajustes', vAjustes] };
+function render() {
+  const p = perfil(), M = ehMarcos(), v = VIEWS[S.view] || VIEWS.inicio, ag = aguardando().length;
+  $('#app').innerHTML = `<header class="top"><h1>Diárias da ${esc(S.cfg.nome)}<small>${esc(S.cfg.local)}</small></h1>${p ? `<span class="chip ${M ? '' : 'bl'}">${M ? 'Marcos' : esc(S.cfg.nome)}</span>` : ''}</header>
+    ${S.aviso ? `<div class="al vermelho">${esc(S.aviso)}</div>` : ''}${p && !Store.token && S.view !== 'ajustes' ? '<div class="al">Os dados ainda estão só neste aparelho. <button class="btn sec sm" data-act="ir" data-v="ajustes" style="margin-left:6px">Conectar ao GitHub</button></div>' : ''}${S.carregando ? '<p class="muted">Carregando dados…</p>' : ''}${p ? v[1]() : vEscolha()}`;
+  $('nav.bot').hidden = !p;
+  $('nav.bot div').innerHTML = Object.keys(VIEWS).map(k => `<button data-act="ir" data-v="${k}" class="${S.view === k ? 'on' : ''}" ${S.view === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>${k === 'pagamentos' && !M ? 'Histórico' : VIEWS[k][0]}${k === 'pagamentos' && M && ag ? ' (' + ag + ')' : ''}</button>`).join('');
+}
+function ir(v) { S.view = v; S.dirty = false; S.confirmar = null; if (v !== 'lancar') S.draft = null; try { if (location.hash !== '#' + v) location.hash = v; } catch (e) { } render(); window.scrollTo(0, 0); }
+
+const SIT = r => { const s = st(r); return s === 'pendente' ? 'Aguardando aprovação' : s === 'recusada' ? 'Recusada' : r.pago ? 'Paga' : 'A pagar'; };
+function textoResumo(ym) {
+  const x = resumo(ym);
+  return 'Diárias da ' + S.cfg.nome + ' · ' + mesNome(ym) + '\n' + ativos(ym).map(r => dBR(r.date).slice(0, 5) + ' (' + DS[dow(r.date)].slice(0, 3).toLowerCase() + ') ' + brl(r.valor) + ' · ' + SIT(r).toLowerCase() + (r.obs ? ' · ' + r.obs : '')).join('\n')
+    + '\n\nTotal aprovado: ' + brl(x.total) + ' (' + x.n + ' diárias)\nJá pago: ' + brl(x.pago) + '\nA pagar: ' + brl(x.aberto) + (x.nAguard ? '\nAguardando aprovação: ' + x.nAguard + ' (' + brl(x.vAguard) + ')' : '');
+}
+async function exportar(ym, fmt) {
+  const t = agora(), todos = ym === 'todos', ms = todos ? mesesComDados().reverse() : [ym];
+  const titulo = todos ? 'Histórico de diárias - ' + S.cfg.nome : 'Extrato de diárias - ' + S.cfg.nome + ' - ' + mesNome(ym);
+  const head = ['Data', 'Dia', 'Valor (R$)', 'Situação', 'Pago em', 'Forma', 'Observação'], rows = [];
+  for (const y of ms) { const x = resumo(y);
+    for (const r of ativos(y)) rows.push([dBR(r.date), DS[dow(r.date)], num(r.valor), SIT(r), r.pago && r.pagoEm ? dBR(r.pagoEm) : '', r.pago ? r.forma || '' : '', r.obs || '']);
+    rows.push(['Total ' + mesNome(y), x.n + ' aprovadas', num(x.total), 'A pagar: ' + num(x.aberto), '', '', '']); }
+  const q = v => { v = String(v == null ? '' : v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const csv = '﻿' + [[titulo], ['Gerado em', dBR(t.date) + ' ' + t.time], [], head, ...rows].map(l => l.map(q).join(';')).join('\r\n'), arq = 'diarias-dani-' + (todos ? 'historico' : ym);
+  try {
+    if (fmt === 'pdf' && window.jspdf) {
+      const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4' }), w = doc.internal.pageSize.getWidth();
+      doc.setFontSize(14); doc.text(titulo, 40, 44); doc.setFontSize(9); doc.text('Gerado em ' + dBR(t.date) + ' ' + t.time, 40, 60);
+      doc.autoTable({ head: [head], body: rows, startY: 76, styles: { fontSize: 8, cellPadding: 3, overflow: 'linebreak' }, headStyles: { fillColor: [15, 76, 92] }, margin: { left: 40, right: 40 }, columnStyles: { 6: { cellWidth: 150 } } });
+      const yy = Math.min(doc.lastAutoTable.finalY + 60, doc.internal.pageSize.getHeight() - 40); doc.line(40, yy, 240, yy); doc.line(w - 240, yy, w - 40, yy); doc.text('Empregador', 40, yy + 12); doc.text(S.cfg.nome, w - 240, yy + 12);
+      doc.save(arq + '.pdf'); return toast('PDF gerado.');
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = arq + '.csv'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return toast('Arquivo gerado.');
+  } catch (e) { }
+  modal(`<h2 style="margin:0 0 10px">${esc(titulo)}</h2><textarea id="cp" style="min-height:240px;font:12px ui-monospace,monospace" readonly>${esc(csv.slice(1))}</textarea><div class="row" style="margin-top:10px"><button class="btn" data-act="copiar">Copiar</button><button class="btn sec" data-act="fechar">Fechar</button></div>`);
+}
+
+const dec = v => { v = String(v || '').trim().replace(/[R$\s]/g, ''); if (v.includes(',')) v = v.replace(/\./g, '').replace(',', '.'); const x = parseFloat(v); return isFinite(x) ? x : NaN; };
+function lerForm() {
+  const d = S.draft, f = $('#form-d'); if (!f || !d) return;
+  f.querySelectorAll('[data-k]').forEach(el => { d[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value; });
+}
+function pinModal(modo) {
+  const t = modo === 'criar' ? 'Crie o PIN do Marcos' : modo === 'trocar' ? 'Novo PIN do Marcos' : 'PIN do Marcos';
+  modal(`<h2 style="margin:0 0 6px">${t}</h2><p class="muted" style="margin:0 0 12px">${modo === 'entrar' ? 'Digite o PIN para abrir o perfil que aprova e paga.' : 'De 4 a 8 números. Ele protege o perfil que aprova e paga as diárias.'}</p>
+    <div class="f"><label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8"></div>
+    <div class="row"><button class="btn sec" data-act="fechar">Cancelar</button><button class="btn" data-act="pin-ok" data-modo="${modo}">Confirmar</button></div>`);
+}
+
+const ACT = {
+  ir: el => ir(el.dataset.v),
+  mes: el => { S.ym = addMonths(S.ym, +el.dataset.n); render(); },
+  dia: el => { S.date = addDays(S.date, +el.dataset.n); S.draft = null; S.dirty = false; S.confirmar = null; render(); },
+  abrir: el => { S.date = el.dataset.d; S.draft = null; ir('lancar'); },
+  'ser-dani': () => { setPerfil('dani'); closeModal(); ir('inicio'); },
+  'ser-marcos': () => pinModal(S.cfg.pinHash ? 'entrar' : 'criar'),
+  'trocar-pin': () => pinModal('trocar'),
+  'pin-ok': async el => {
+    const pin = $('#pin').value.trim(), modo = el.dataset.modo;
+    if (!/^\d{4,8}$/.test(pin)) return toast('Use de 4 a 8 números.');
+    const h = await hashPin(pin);
+    if (modo === 'entrar') { if (h !== S.cfg.pinHash) return toast('PIN incorreto.'); }
+    else { S.cfg.pinHash = h; Store.saveCfg(); }
+    setPerfil('marcos'); closeModal(); toast(modo === 'entrar' ? 'Perfil do Marcos.' : 'PIN salvo.'); ir(modo === 'trocar' ? 'ajustes' : 'inicio');
+  },
+  salvar: () => {
+    lerForm(); const d = S.draft, t = agora(), old = S.regs[d.date], M = ehMarcos();
+    const valor = M ? dec(d.valor) : (old && st(old) !== 'recusada' ? old.valor : valorPadrao(d.date));
+    if (!(valor >= 0)) return toast('Informe um valor válido.');
+    if (!M && d.date > t.date) return toast('Não dá para lançar diária em data futura.');
+    if (M && d.pago && !d.pagoEm) return toast('Informe a data do pagamento.');
+    const r = Object.assign({}, old || {}, { date: d.date, valor: r2(valor), obs: d.obs.trim(), criadoEm: old ? old.criadoEm || t.iso : t.iso, por: old ? old.por || (M ? 'Marcos' : 'Dani') : (M ? 'Marcos' : 'Dani') });
+    if (M) { r.status = 'aprovada'; if (!old || st(old) !== 'aprovada') r.aprovadaEm = t.iso; r.pago = !!d.pago; r.pagoEm = d.pago ? d.pagoEm : null; r.forma = d.pago ? d.forma : null; delete r.motivoRecusa; }
+    else { r.status = 'pendente'; r.pago = false; r.pagoEm = null; r.forma = null; delete r.motivoRecusa; }
+    if (old) r.alteradoEm = t.iso;
+    Store.saveReg(r); toast(M ? (old ? 'Diária salva.' : 'Diária de ' + dBR(d.date).slice(0, 5) + ' salva.') : 'Enviada para o Marcos aprovar.');
+    S.dirty = false; S.draft = null; S.ym = d.date.slice(0, 7); ir('inicio');
+  },
+  excluir: () => { if (S.confirmar !== 'excluir') { S.confirmar = 'excluir'; lerForm(); render(); return; } S.confirmar = null; Store.delReg(S.date); toast('Diária excluída.'); S.draft = null; S.dirty = false; ir('inicio'); },
+  aprovar: el => { if (!ehMarcos()) return; const d = el.dataset.d, t = agora(); Store.mudar(s => { const r = s.regs[d]; if (r && st(r) === 'pendente') { r.status = 'aprovada'; r.aprovadaEm = t.iso; } }, 'Aprova diária ' + dBR(d)); toast('Diária de ' + dBR(d).slice(0, 5) + ' aprovada.'); S.draft = null; render(); },
+  'aprovar-todas': () => { if (!ehMarcos()) return; const ds = aguardando().map(r => r.date), t = agora(); Store.mudar(s => { for (const d of ds) { const r = s.regs[d]; if (r && st(r) === 'pendente') { r.status = 'aprovada'; r.aprovadaEm = t.iso; } } }, 'Aprova ' + ds.length + ' diárias'); toast(ds.length + ' diárias aprovadas.'); render(); },
+  recusar: el => {
+    if (!ehMarcos()) return;
+    modal(`<h2 style="margin:0 0 6px">Recusar diária de ${dBR(el.dataset.d).slice(0, 5)}</h2><div class="f"><label for="mot">Motivo (a ${esc(S.cfg.nome)} vai ver)</label><input id="mot" maxlength="200" placeholder="Ex.: neste dia você não veio"></div>
+      <div class="row"><button class="btn sec" data-act="fechar">Cancelar</button><button class="btn pg" data-act="recusar-ok" data-d="${el.dataset.d}">Recusar</button></div>`);
+  },
+  'recusar-ok': el => { const d = el.dataset.d, m = $('#mot').value.trim(), t = agora(); Store.mudar(s => { const r = s.regs[d]; if (r) { r.status = 'recusada'; r.motivoRecusa = m; r.recusadaEm = t.iso; } }, 'Recusa diária ' + dBR(d)); closeModal(); toast('Diária recusada.'); S.draft = null; render(); },
+  pagar1: el => { if (!ehMarcos()) return; const d = el.dataset.d, t = agora(), f = S.cfg.formaPadrao; Store.mudar(s => { const r = s.regs[d]; if (r) { r.pago = true; r.pagoEm = t.date; r.forma = f; r.alteradoEm = t.iso; } }, 'Paga diária ' + dBR(d)); toast('Diária de ' + dBR(d).slice(0, 5) + ' marcada como paga (' + f + ', hoje).'); render(); },
+  pagarmes: el => {
+    const ym = el.dataset.ym, d = ($('#pg-' + ym) || {}).value, f = ($('#fm-' + ym) || {}).value || S.cfg.formaPadrao, t = agora();
+    if (!d) return toast('Informe a data do pagamento.');
+    const ps = ativos(ym).filter(r => st(r) === 'aprovada' && !r.pago).map(r => r.date);
+    Store.mudar(s => { for (const k of ps) { const r = s.regs[k]; if (r && st(r) === 'aprovada' && !r.pago) { r.pago = true; r.pagoEm = d; r.forma = f; r.alteradoEm = t.iso; } } }, 'Pagamento de ' + mesNome(ym));
+    toast(ps.length + ' diária(s) de ' + mesNome(ym).toLowerCase() + ' marcadas como pagas.'); render();
+  },
+  resumo: async el => { const tx = textoResumo(el.dataset.ym); try { await navigator.clipboard.writeText(tx); toast('Resumo copiado. Cole no WhatsApp.'); } catch (e) { modal(`<h2 style="margin:0 0 10px">Resumo</h2><textarea id="cp" style="min-height:240px" readonly>${esc(tx)}</textarea><div class="row" style="margin-top:10px"><button class="btn" data-act="copiar">Copiar</button><button class="btn sec" data-act="fechar">Fechar</button></div>`); } },
+  rel: el => exportar(el.dataset.ym, el.dataset.f),
+  copiar: async () => { const ta = $('#cp'); try { await navigator.clipboard.writeText(ta.value); toast('Copiado.'); } catch (e) { ta.select(); toast('Selecione e copie o texto.'); } },
+  fechar: closeModal,
+  tema: () => { const n = document.documentElement.dataset.tema === 'escuro' ? 'claro' : 'escuro'; document.documentElement.dataset.tema = n; try { localStorage.setItem('dani.tema', n); } catch (e) { } },
+  'salvar-cfg': () => {
+    const c = S.cfg; let ok = true;
+    document.querySelectorAll('#form-cfg [data-val]').forEach(el => { const v = dec(el.value); if (v >= 0) c.valores[el.dataset.val] = r2(v); else ok = false; });
+    c.formaPadrao = $('#c-forma').value;
+    if (!ok) return toast('Confira os valores informados.');
+    Store.saveCfg(); toast('Ajustes salvos.'); render();
+  },
+  'gh-salvar': async () => {
+    const tk = $('#g-tok').value.trim(), rp = ($('#g-repo') || {}).value;
+    try { if (tk) localStorage.setItem('dani.token', tk); if (rp && /^[\w.-]+\/[\w.-]+$/.test(rp.trim())) localStorage.setItem('dani.repo', rp.trim()); } catch (e) { return toast('Este navegador não permite guardar o token.'); }
+    if (!Store.token) return toast('Cole o token do GitHub.');
+    const local = clone(S.regs), cfgLocal = clone(S.cfg);
+    await Store.sync();
+    if (Store.nuvem) {
+      if (!S.cfg.pinHash && cfgLocal.pinHash) { S.cfg.pinHash = cfgLocal.pinHash; await Store.saveCfg(); }
+      const novos = Object.keys(local).filter(d => !S.regs[d]);
+      if (novos.length) await Store.mudar(s => { for (const d of novos) s.regs[d] = local[d]; }, 'Envia ' + novos.length + ' diária(s) lançadas antes da conexão');
+      toast('Conectado ao GitHub.');
+    }
+    render();
+  },
+  'gh-sync': () => Store.sync(),
+  'gh-sair': () => { try { localStorage.removeItem('dani.token'); } catch (e) { } Store.nuvem = false; toast('Token removido deste aparelho.'); render(); },
+  'fer-add': () => { const d = $('#f-d').value, n = $('#f-n').value.trim(); if (!d) return toast('Informe a data do feriado.'); S.cfg.feriadosRemovidos = S.cfg.feriadosRemovidos.filter(x => x !== d); S.cfg.feriadosExtras.push({ date: d, nome: n || 'Feriado' }); Store.saveCfg(); render(); },
+  'fer-del': el => { const d = el.dataset.d; S.cfg.feriadosExtras = S.cfg.feriadosExtras.filter(x => x.date !== d); if (!S.cfg.feriadosRemovidos.includes(d)) S.cfg.feriadosRemovidos.push(d); Store.saveCfg(); render(); }
+};
+document.addEventListener('click', e => {
+  if (e.target.id === 'modal') return closeModal();
+  const sm = e.target.closest('summary'); if (sm && sm.parentElement.dataset.mes) { e.preventDefault(); const ym = sm.parentElement.dataset.mes; S.aberto = S.aberto === ym ? null : ym; return render(); }
+  const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
+  if (el.tagName !== 'INPUT') e.preventDefault(); const f = ACT[el.dataset.act]; if (f) f(el);
+});
+document.addEventListener('submit', e => e.preventDefault());
+const onInput = e => {
+  const el = e.target;
+  if (el.id === 'l-data' && e.type === 'change') { if (el.value) { S.date = el.value; S.draft = null; S.dirty = false; S.confirmar = null; render(); } return; }
+  if (el.dataset.k) { lerForm(); S.dirty = true; if (el.id === 'l-pago') { const b = $('#l-pgbox'); if (b) b.hidden = !el.checked; } }
+};
+document.addEventListener('input', onInput); document.addEventListener('change', onInput);
+window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (VIEWS[v] && v !== S.view) { S.view = v; S.dirty = false; render(); } });
+try { const t = localStorage.getItem('dani.tema'); document.documentElement.dataset.tema = t || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro'); } catch (e) { }
+{ const v = location.hash.slice(1); if (VIEWS[v]) S.view = v; }
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'pin') { const b = $('[data-act=pin-ok]'); if (b) b.click(); } if (e.key === 'Escape') closeModal(); });
+Store.init();
+})();
+</script>
+</body>
+</html>
