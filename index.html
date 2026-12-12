@@ -135,15 +135,21 @@ const Store = {
   },
   async baixar() {
     const j = await this.api('GET');
-    if (!j) { this.sha = null; return { cfg: null, regs: {} }; }
+    if (!j) {
+      /* 404 também aparece quando o token não enxerga o repositório: confirma pela pasta raiz antes de tratar como banco vazio. */
+      const r = await fetch('https://api.github.com/repos/' + this.repo + '/contents/?t=' + Date.now(), { cache: 'no-store', headers: { Authorization: 'Bearer ' + this.token, Accept: 'application/vnd.github+json' } });
+      if (!r.ok) { const e = new Error('GitHub ' + r.status); e.status = r.status === 401 ? 401 : 404; throw e; }
+      this.sha = null; return { cfg: null, regs: {} };
+    }
     this.sha = j.sha; const d = JSON.parse(b64dec(j.content || '') || '{}');
     return { cfg: d.cfg || null, regs: d.regs || {} };
   },
-  erroTxt(e) { return e && e.status === 401 ? 'Token do GitHub inválido ou vencido. Gere outro em Ajustes.' : e && (e.status === 403 || e.status === 404) ? 'O token não tem acesso ao repositório ' + this.repo + '. Confira em Ajustes.' : 'Sem conexão com o GitHub. As alterações ficam neste aparelho até a próxima sincronização.'; },
+  erroTxt(e) { const c = e && e.status ? ' (código ' + e.status + ')' : ''; return e && e.status === 401 ? 'Token do GitHub inválido ou vencido' + c + '. Confira se copiou o token inteiro.' : e && e.status === 404 ? 'O token não enxerga o repositório ' + this.repo + c + '. Ao gerar o token, escolha esse repositório em "Only select repositories".' : e && e.status === 403 ? 'O token não tem permissão para gravar' + c + '. Ao gerar o token, coloque Contents em "Read and write".' : 'Sem conexão com o GitHub' + c + '. As alterações ficam neste aparelho até a próxima sincronização.'; },
   async sync(silencioso) {
     if (!this.token) { this.nuvem = false; render(); return; }
     if (!silencioso) { S.carregando = true; render(); }
-    try { const d = await this.baixar(); if (this.salvando) { S.carregando = false; return; } S.cfg = merge(d.cfg); S.regs = d.regs; this.nuvem = true; S.aviso = ''; this.ultimaSync = agora().time; this.saveLocal(); }
+    try { const d = await this.baixar(); if (this.salvando) { S.carregando = false; return; } const pin = S.cfg.pinHash; S.cfg = merge(d.cfg); S.regs = d.regs; this.nuvem = true; S.aviso = ''; this.ultimaSync = agora().time; this.saveLocal();
+      if (!S.cfg.pinHash && pin && ehMarcos()) { S.cfg.pinHash = pin; this.saveCfg(); } }
     catch (e) { S.aviso = this.erroTxt(e); }
     S.carregando = false; refresh();
   },
