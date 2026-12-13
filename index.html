@@ -124,6 +124,9 @@ const Store = {
   nuvem: false, escreve: true, fila: Promise.resolve(), sha: null, salvando: 0, ultimaSync: null,
   get token() { try { return localStorage.getItem('dani.token') || ''; } catch (e) { return ''; } },
   get repo() { try { return localStorage.getItem('dani.repo') || REPO_PADRAO; } catch (e) { return REPO_PADRAO; } },
+  /* Datas lançadas ou alteradas neste aparelho que ainda não chegaram ao GitHub. */
+  get pend() { try { return JSON.parse(localStorage.getItem('dani.pend') || '[]'); } catch (e) { return []; } },
+  set pend(v) { try { localStorage.setItem('dani.pend', JSON.stringify([...new Set(v)])); } catch (e) { } },
   loadLocal() { try { const j = JSON.parse(localStorage.getItem('dani.v1') || 'null'); if (j) { S.cfg = merge(j.cfg); S.regs = j.regs || {}; } } catch (e) { } },
   saveLocal() { try { localStorage.setItem('dani.v1', JSON.stringify({ cfg: S.cfg, regs: S.regs })); } catch (e) { } },
   async api(method, body) {
@@ -148,18 +151,25 @@ const Store = {
   async sync(silencioso) {
     if (!this.token) { this.nuvem = false; render(); return; }
     if (!silencioso) { S.carregando = true; render(); }
-    try { const d = await this.baixar(); if (this.salvando) { S.carregando = false; return; } const pin = S.cfg.pinHash; S.cfg = merge(d.cfg); S.regs = d.regs; this.nuvem = true; S.aviso = ''; this.ultimaSync = agora().time; this.saveLocal();
+    try { const d = await this.baixar(); if (this.salvando) { S.carregando = false; return; } const pin = S.cfg.pinHash, local = clone(S.regs), pend = this.pend.filter(x => local[x]);
+      S.cfg = merge(d.cfg); S.regs = d.regs; this.nuvem = true; S.aviso = ''; this.ultimaSync = agora().time;
+      for (const x of pend) S.regs[x] = local[x];
+      this.saveLocal();
+      if (pend.length) { this.mudar(st => { for (const x of pend) st.regs[x] = clone(local[x]); }, 'Envia ' + pend.length + ' lançamento(s) feitos sem conexão', pend); toast(pend.length + ' lançamento(s) enviados ao GitHub.'); }
+      else this.pend = [];
       if (!S.cfg.pinHash && pin && ehMarcos()) { S.cfg.pinHash = pin; this.saveCfg(); } }
     catch (e) { S.aviso = this.erroTxt(e); }
     S.carregando = false; refresh();
   },
   async init() {
-    this.loadLocal(); render();
+    this.loadLocal();
+    try { if (!localStorage.getItem('dani.pendInit')) { if (!this.token) this.pend = this.pend.concat(Object.keys(S.regs)); localStorage.setItem('dani.pendInit', '1'); } } catch (e) { }
+    lerLinkAcesso(); render();
     await this.sync();
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !this.salvando) this.sync(true); });
   },
   /* Aplica a alteração aqui e, no GitHub, sobre a versão mais recente do arquivo (assim dois aparelhos não se sobrescrevem). */
-  mudar(fn, msg) {
+  mudar(fn, msg, datas) {
     fn(S); this.saveLocal();
     if (!this.token) return Promise.resolve();
     this.salvando++;
@@ -170,6 +180,7 @@ const Store = {
           const corpo = { message: msg + ' (app)', content: b64enc(JSON.stringify({ versao: 1, atualizadoEm: agora().iso, cfg: st.cfg, regs: st.regs }, null, 1)) };
           if (this.sha) corpo.sha = this.sha;
           const r = await this.api('PUT', corpo); this.sha = r.content.sha;
+          if (datas) this.pend = this.pend.filter(x => !datas.includes(x));
           if (this.salvando === 1) { S.cfg = st.cfg; S.regs = st.regs; this.saveLocal(); }
           this.nuvem = true; S.aviso = ''; this.ultimaSync = agora().time; return;
         } catch (e) { if (e.status === 409 || e.status === 422) continue; S.aviso = this.erroTxt(e); toast('Não foi possível salvar no GitHub.'); return; }
@@ -178,7 +189,7 @@ const Store = {
     }).finally(() => { this.salvando--; refresh(); });
     return this.fila;
   },
-  saveReg(r) { const c = clone(r); return this.mudar(s => { s.regs[c.date] = clone(c); }, 'Diária ' + dBR(c.date)); },
+  saveReg(r) { const c = clone(r); this.pend = this.pend.concat([c.date]); return this.mudar(s => { s.regs[c.date] = clone(c); }, 'Diária ' + dBR(c.date), [c.date]); },
   delReg(d) { return this.mudar(s => { delete s.regs[d]; }, 'Exclui diária ' + dBR(d)); },
   saveCfg() { const c = clone(S.cfg); return this.mudar(s => { s.cfg = clone(c); }, 'Ajustes'); }
 };
@@ -320,6 +331,29 @@ function vPagamentos() {
   ${ms.length && M ? '<button class="btn sec full" data-act="rel" data-ym="todos" data-f="csv">Exportar histórico completo (CSV)</button>' : ''}<p class="nota">Toque em um mês para ver os dias${M ? ' e registrar o pagamento' : ''}.</p>`;
 }
 
+const b64url = s => b64enc(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64url = s => b64dec(s.replace(/-/g, '+').replace(/_/g, '/'));
+const urlApp = () => location.origin + location.pathname;
+function lerLinkAcesso() {
+  const h = location.hash.slice(1); if (!h.startsWith('acesso=')) return;
+  try { history.replaceState(null, '', urlApp()); } catch (e) { location.hash = ''; }
+  try {
+    const a = JSON.parse(unb64url(h.slice(7)));
+    if (ehMarcos()) { toast('Este link é para o celular da ' + S.cfg.nome + '. Nada foi alterado aqui.'); return; }
+    if (!a.t) throw 0;
+    localStorage.setItem('dani.token', a.t); if (a.r) localStorage.setItem('dani.repo', a.r); setPerfil('dani');
+    S.view = 'inicio'; toast('Acesso configurado. Bem-vinda, ' + S.cfg.nome + '!');
+  } catch (e) { toast('Link de acesso inválido. Peça um novo ao Marcos.'); }
+}
+function cardLinkDani() {
+  return `<div class="card" id="form-link"><h2>Acesso da ${esc(S.cfg.nome)}</h2>
+    <p class="muted" style="margin-top:0">Cole aqui o token que você gerou para a ${esc(S.cfg.nome)}. O app monta um link já configurado: ela só precisa abrir no celular dela, sem mexer em nada no GitHub.</p>
+    <div class="f"><label for="k-tok">Token da ${esc(S.cfg.nome)}</label><input id="k-tok" type="password" autocomplete="off" placeholder="github_pat_..."></div>
+    <button class="btn full" data-act="gerar-link">Gerar link de acesso</button>
+    <div id="k-out" hidden style="margin-top:12px"><div class="f"><label for="k-link">Link para a ${esc(S.cfg.nome)}</label><input id="k-link" readonly></div>
+      <div class="row"><a class="btn" id="k-zap" target="_blank" rel="noopener" href="#">Enviar por WhatsApp</a><button class="btn sec" data-act="copiar-link">Copiar link</button></div></div>
+    <p class="nota">O link contém o token: envie só para ela. Se precisar cortar o acesso, apague o token dela no GitHub.</p></div>`;
+}
 function cardGitHub() {
   return `<div class="card" id="form-gh"><h2>Banco de dados no GitHub</h2>
     ${lin('Situação', Store.nuvem ? '<span class="chip">Conectado' + (Store.ultimaSync ? ' · ' + Store.ultimaSync : '') + '</span>' : Store.token ? '<span class="chip rd">Sem acesso</span>' : '<span class="chip am">Não configurado</span>')}
@@ -343,7 +377,7 @@ function vAjustes() {
     <div class="row">${vin('feriado', 'Feriado')}<div class="f"><label for="c-forma">Forma de pagamento padrão</label><select id="c-forma">${FORMAS.map(f => `<option ${f === c.formaPadrao ? 'selected' : ''}>${f}</option>`).join('')}</select></div></div>
     <p class="muted" style="margin-top:0">Mudar aqui vale para novas diárias. As já lançadas mantêm o valor que tinham.</p>
     <button class="btn full" data-act="salvar-cfg">Salvar ajustes</button></div>
-  ${cardGitHub()}${perfilCard}
+  ${cardGitHub()}${cardLinkDani()}${perfilCard}
   <div class="card"><h2>Feriados de ${y}</h2>${Object.keys(fer).sort().map(d => `<div class="lin"><span style="color:var(--ink)">${dBR(d).slice(0, 5)} · ${esc(fer[d])}</span><b><button class="btn sec sm" data-act="fer-del" data-d="${d}">Remover</button></b></div>`).join('')}
     <div class="row" style="margin-top:10px"><div class="f"><label for="f-d">Data</label><input type="date" id="f-d"></div><div class="f"><label for="f-n">Nome</label><input id="f-n" placeholder="Ex.: feriado municipal"></div></div>
     <button class="btn sec full" data-act="fer-add">Adicionar feriado</button><p class="nota">Feriados nacionais e Carnaval. Adicione os feriados da cidade da Casa do Lago.</p></div>`;
@@ -354,7 +388,7 @@ const VIEWS = { inicio: ['Início', vInicio], lancar: ['Lançar', vLancar], cale
 function render() {
   const p = perfil(), M = ehMarcos(), v = VIEWS[S.view] || VIEWS.inicio, ag = aguardando().length;
   $('#app').innerHTML = `<header class="top"><h1>Diárias da ${esc(S.cfg.nome)}<small>${esc(S.cfg.local)}</small></h1>${p ? `<span class="chip ${M ? '' : 'bl'}">${M ? 'Marcos' : esc(S.cfg.nome)}</span>` : ''}</header>
-    ${S.aviso ? `<div class="al vermelho">${esc(S.aviso)}</div>` : ''}${p && !Store.token && S.view !== 'ajustes' ? '<div class="al">Os dados ainda estão só neste aparelho. <button class="btn sec sm" data-act="ir" data-v="ajustes" style="margin-left:6px">Conectar ao GitHub</button></div>' : ''}${S.carregando ? '<p class="muted">Carregando dados…</p>' : ''}${p ? v[1]() : vEscolha()}`;
+    ${S.aviso ? `<div class="al vermelho">${esc(S.aviso)}</div>` : ''}${p && !Store.token && S.view !== 'ajustes' ? (M ? '<div class="al">Os dados ainda estão só neste aparelho. <button class="btn sec sm" data-act="ir" data-v="ajustes" style="margin-left:6px">Conectar ao GitHub</button></div>' : '<div class="al"><b>Seus lançamentos ainda não chegaram ao Marcos.</b> Peça a ele o link de acesso e abra o link neste celular. O que você já lançou será enviado automaticamente.</div>') : ''}${S.carregando ? '<p class="muted">Carregando dados…</p>' : ''}${p ? v[1]() : vEscolha()}`;
   $('nav.bot').hidden = !p;
   $('nav.bot div').innerHTML = Object.keys(VIEWS).map(k => `<button data-act="ir" data-v="${k}" class="${S.view === k ? 'on' : ''}" ${S.view === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>${k === 'pagamentos' && !M ? 'Histórico' : VIEWS[k][0]}${k === 'pagamentos' && M && ag ? ' (' + ag + ')' : ''}</button>`).join('');
 }
@@ -462,17 +496,24 @@ const ACT = {
     const tk = $('#g-tok').value.trim(), rp = ($('#g-repo') || {}).value;
     try { if (tk) localStorage.setItem('dani.token', tk); if (rp && /^[\w.-]+\/[\w.-]+$/.test(rp.trim())) localStorage.setItem('dani.repo', rp.trim()); } catch (e) { return toast('Este navegador não permite guardar o token.'); }
     if (!Store.token) return toast('Cole o token do GitHub.');
-    const local = clone(S.regs), cfgLocal = clone(S.cfg);
+    const cfgLocal = clone(S.cfg);
     await Store.sync();
     if (Store.nuvem) {
       if (!S.cfg.pinHash && cfgLocal.pinHash) { S.cfg.pinHash = cfgLocal.pinHash; await Store.saveCfg(); }
-      const novos = Object.keys(local).filter(d => !S.regs[d]);
-      if (novos.length) await Store.mudar(s => { for (const d of novos) s.regs[d] = local[d]; }, 'Envia ' + novos.length + ' diária(s) lançadas antes da conexão');
       toast('Conectado ao GitHub.');
     }
     render();
   },
   'gh-sync': () => Store.sync(),
+  'gerar-link': async () => {
+    const tk = $('#k-tok').value.trim(); if (!tk) return toast('Cole o token da ' + S.cfg.nome + '.');
+    const r = await fetch('https://api.github.com/repos/' + Store.repo + '/contents/?t=' + Date.now(), { cache: 'no-store', headers: { Authorization: 'Bearer ' + tk, Accept: 'application/vnd.github+json' } }).catch(() => null);
+    if (r && !r.ok) return toast(Store.erroTxt({ status: r.status === 401 ? 401 : 404 }));
+    const link = urlApp() + '#acesso=' + b64url(JSON.stringify({ t: tk, r: Store.repo }));
+    $('#k-link').value = link; $('#k-out').hidden = false;
+    $('#k-zap').href = 'https://wa.me/?text=' + encodeURIComponent(S.cfg.nome + ', abra este link no seu celular para lançar suas diárias da Casa do Lago: ' + link);
+  },
+  'copiar-link': async () => { const i = $('#k-link'); try { await navigator.clipboard.writeText(i.value); toast('Link copiado.'); } catch (e) { i.select(); toast('Selecione e copie o link.'); } },
   'gh-sair': () => { try { localStorage.removeItem('dani.token'); } catch (e) { } Store.nuvem = false; toast('Token removido deste aparelho.'); render(); },
   'fer-add': () => { const d = $('#f-d').value, n = $('#f-n').value.trim(); if (!d) return toast('Informe a data do feriado.'); S.cfg.feriadosRemovidos = S.cfg.feriadosRemovidos.filter(x => x !== d); S.cfg.feriadosExtras.push({ date: d, nome: n || 'Feriado' }); Store.saveCfg(); render(); },
   'fer-del': el => { const d = el.dataset.d; S.cfg.feriadosExtras = S.cfg.feriadosExtras.filter(x => x.date !== d); if (!S.cfg.feriadosRemovidos.includes(d)) S.cfg.feriadosRemovidos.push(d); Store.saveCfg(); render(); }
@@ -490,7 +531,7 @@ const onInput = e => {
   if (el.dataset.k) { lerForm(); S.dirty = true; if (el.id === 'l-pago') { const b = $('#l-pgbox'); if (b) b.hidden = !el.checked; } }
 };
 document.addEventListener('input', onInput); document.addEventListener('change', onInput);
-window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (VIEWS[v] && v !== S.view) { S.view = v; S.dirty = false; render(); } });
+window.addEventListener('hashchange', () => { if (location.hash.startsWith('#acesso=')) { lerLinkAcesso(); render(); Store.sync(); return; } const v = location.hash.slice(1); if (VIEWS[v] && v !== S.view) { S.view = v; S.dirty = false; render(); } });
 try { const t = localStorage.getItem('dani.tema'); document.documentElement.dataset.tema = t || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro'); } catch (e) { }
 { const v = location.hash.slice(1); if (VIEWS[v]) S.view = v; }
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'pin') { const b = $('[data-act=pin-ok]'); if (b) b.click(); } if (e.key === 'Escape') closeModal(); });
