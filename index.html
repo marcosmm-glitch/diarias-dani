@@ -110,7 +110,7 @@ const tipoDia = d => ehFeriado(d) ? 'feriado' : (dow(d) === 0 || dow(d) === 6) ?
 const valorPadrao = d => +S.cfg.valores[tipoDia(d)] || 0;
 const TIPO_TXT = { util: 'Dia útil', fds: 'Fim de semana', feriado: 'Feriado' };
 
-const CFG0 = { nome: 'Dani', local: 'Casa do Lago', valores: { util: 250, fds: 300, feriado: 250 }, formaPadrao: 'Pix', feriadosExtras: [], feriadosRemovidos: [] };
+const CFG0 = { nome: 'Dani', local: 'Casa do Lago', valores: { util: 250, fds: 300, feriado: 300 }, formaPadrao: 'Pix', feriadosExtras: [], feriadosRemovidos: [] };
 const merge = c => { const m = Object.assign(clone(CFG0), c || {}); m.valores = Object.assign(clone(CFG0.valores), (c && c.valores) || {}); return m; };
 const hoje0 = agora();
 const S = { cfg: merge(null), regs: {}, view: 'inicio', ym: hoje0.date.slice(0, 7), date: hoje0.date, draft: null, dirty: false, aviso: '', carregando: false, aberto: null, confirmar: null };

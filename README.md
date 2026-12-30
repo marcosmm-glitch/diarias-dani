@@ -2,7 +2,7 @@
 
 App de celular para controlar as diárias da Dani na Casa do Lago.
 
-- **A Dani** lança cada dia trabalhado. O valor entra sozinho: R$ 250 de segunda a sexta (e feriados) e R$ 300 no sábado e no domingo.
+- **A Dani** lança cada dia trabalhado. O valor entra sozinho: R$ 250 de segunda a sexta e R$ 300 no sábado, no domingo e nos feriados.
 - **O Marcos** aprova ou recusa cada diária e registra os pagamentos (Pix por padrão).
 - Abas: Início, Lançar, Calendário, Pagamentos (Histórico para a Dani) e Ajustes. Extrato em PDF ou CSV e resumo para copiar no WhatsApp.
 
